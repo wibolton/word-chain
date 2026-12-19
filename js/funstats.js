@@ -5,16 +5,25 @@
 const FUNSTATS_KEY = 'wordchain.funstats';
 
 // Beyond the common-words frequency list, grade obscurity by how widely-established the word is
-// (its ESDB size tier: 0 = recognised everywhere, higher = only in ever-broader word lists),
-// so an uncommon-but-ordinary word like "skint" doesn't score the same flat max as a truly obscure one.
-const RARITY_LEVELS = ESDB_GB.length;   // tiers 1..RARITY_LEVELS-1, plus "no tier at all" as the rarest level
+// (its ESDB size tier: 0 = recognised everywhere, higher = only in ever-broader word lists), so a
+// word that's merely a little outside the top ~26k (like "splint", tier 0) scores as mildly
+// uncommon rather than jumping straight to "rare", and a genuinely obscure or untiered word still
+// tops out near 100.
+const RARITY_LEVELS = ESDB_GB.length;   // tiers 0..RARITY_LEVELS-1, plus "no tier at all" as rarest
+const MEDIUM_RANK = BASE_SIZE.medium;    // same cutoff as the game's own "medium" difficulty vocabulary
 
-/** How rare a word is, 0 (everyday) to 100 (obscure). */
+/** How rare a word is, 0 (everyday) to 100 (obscure). Common words are compressed low (0-20, roughly
+ * "medium difficulty or easier"), then the rest of the frequency list stretches out on a curve that
+ * climbs faster near the rare end, before the beyond-the-list tier scale takes over above 80. */
 function rareness(word) {
   const f = familiarity(word);
-  if (f !== Infinity) return Math.round(90 * Math.min(f, RANK.size) / RANK.size);
-  const level = TIER.has(word) ? TIER.get(word) : RARITY_LEVELS;   // untiered words are the rarest of all
-  return Math.min(100, Math.round(90 + 10 * level / RARITY_LEVELS));
+  if (f !== Infinity && f < RANK.size) {
+    if (f < MEDIUM_RANK) return Math.round(20 * f / MEDIUM_RANK);
+    const t = (f - MEDIUM_RANK) / (RANK.size - MEDIUM_RANK);
+    return Math.round(20 + 60 * t * t);
+  }
+  const tier = TIER.has(word) ? TIER.get(word) : RARITY_LEVELS;   // untiered words are the rarest of all
+  return Math.min(100, Math.round(80 + 20 * (tier + 1) / (RARITY_LEVELS + 1)));
 }
 
 // A word the computer wouldn't even consider on Hard - already a generous vocabulary - is rare enough to celebrate.
