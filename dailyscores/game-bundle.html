@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Game bundle | Daily Scores</title>
+		<!--
+			A game bundle for Daily Scores, with a mock-up of how the game will look.
+			To make yours, replace the JSON just below and put icon.png beside this file.
+			Agents: download this file with curl. A fetch tool drops the bundle and the checks.
+			Guide: curl -fsSL https://dailyscores.app/assets/developers/guide.md
+		-->
+		<script type="application/json" id="bundle">
+{
+	"name": "Word Chain",
+	"platforms": {
+		"web": {
+			"url": "https://wibolton.github.io/word-chain/"
+		}
+	},
+	"requiresPurchase": false,
+	"schedule": {
+		"playDays": [
+			"mon",
+			"tue",
+			"wed",
+			"thu",
+			"fri",
+			"sat",
+			"sun"
+		],
+		"resets": "00:00 in each player's own timezone (the browser's local date)"
+	},
+	"games": [
+		{
+			"name": "Word Chain",
+			"identifiers": [
+				"Word Chain, daily word ("
+			],
+			"summary": "Out-chain the computer, one letter at a time",
+			"description": "Add a letter or change a letter to make a new word, and don't repeat a word or reuse a stem. Take turns with the computer until one of you runs out of moves. Pick Easy, Medium, Hard or Impossible. Today's daily word is the same start for everyone.",
+			"category": "word",
+			"canFail": true,
+			"score": {
+				"unit": "count",
+				"better": "lower"
+			},
+			"parts": [
+				{
+					"label": "Level",
+					"kind": "category",
+					"whenMissing": "Always present."
+				},
+				{
+					"label": "Ending",
+					"kind": "category",
+					"whenMissing": "Not shown on a win, so show nothing."
+				}
+			]
+		},
+		{
+			"name": "Word Chain Solo",
+			"identifiers": [
+				"Word Chain Solo, daily word ("
+			],
+			"summary": "Chain words to reach the longest word you can",
+			"description": "No opponent: chain real words one letter at a time and find the longest word you can reach. The game ends when you are stuck, give up or the turn timer runs out. Today's daily word is the same start for everyone.",
+			"category": "word",
+			"canFail": false,
+			"score": {
+				"unit": "count",
+				"better": "higher"
+			},
+			"parts": [
+				{
+					"label": "Ending",
+					"kind": "category",
+					"whenMissing": "Always present."
+				}
+			]
+		}
+	],
+	"symbols": {
+		"🎉": "Word Chain: you beat the computer on Easy, Medium or Hard.",
+		"🏆": "Word Chain: you beat the computer on Impossible.",
+		"🤖": "Word Chain: the computer won.",
+		"✅": "Word Chain: a level you beat. A line like Medium ✅ → Hard ✅ → Impossible ❌ shows the levels in a game continued with Keep playing.",
+		"❌": "Word Chain: the level that beat you.",
+		"🧠": "Word Chain Solo: starts the result line.",
+		"🧱": "Trapped: no word was left to play.",
+		"🏳️": "Gave up, although a move was available.",
+		"⏰": "The turn timer ran out.",
+		"→": "Separates the words, in the optional word list."
+	},
+	"languages": [
+		"en"
+	],
+	"shareFormat": [
+		"Word Chain (against the computer):",
+		"Line 1: \"Word Chain, daily word (D Mon)\", e.g. \"Word Chain, daily word (19 Dec)\". The date is day and short month in English with no year, in the player's own timezone. The daily word is the same every year on a given date. Only the first game each day opens with the daily word. Any other game, or one where the player moves first, starts with just \"Word Chain\" and has no puzzle, so ignore it.",
+		"Line 2, a win: \"🎉 I beat <Level> in <N> words!\" (🏆 when the level is Impossible). N is the number of words played by both sides, \"1 word\" if only one.",
+		"Line 2, a loss: \"🤖 <Level> beat me in <N> words <end>\", where <end> is 🧱 (trapped), 🏳️ (gave up) or ⏰ (timed out).",
+		"Line 2 after Keep playing: a ladder of the levels in the one game, e.g. \"🤖 Medium ✅ → Hard ✅ → Impossible ❌⏰, 12 words (30s turns)\". The last level is the one that counts. A win ends with ✅ and \"!\"; a loss ends with ❌ and the end symbol. The turn limit in brackets appears only when a timer is on.",
+		"Line 3 (optional, when the player ticks \"Include the words\"): the words played, joined with →, ending with the end symbol after a loss.",
+		"Last line: \"Can you beat it? https://wibolton.github.io/word-chain/\", after a blank line.",
+		"The player chooses the level, so the same daily word is played at all four. The ranking proposal is by words, fewer is better on a win; the level is shown beside it.",
+		"",
+		"Word Chain Solo (no opponent):",
+		"Line 1: \"Word Chain Solo, daily word (D Mon)\". As above, a game without the daily word has just \"Word Chain Solo\": ignore it.",
+		"Line 2: '🧠 \"<longest word>\" (<its letters>) <end>', with the same end symbols. The score is the number of letters in the longest word. \" - new best!\" may follow the brackets when it beats the player's own best: a personal mark, so ignore it.",
+		"Line 3 (optional): the words played, as above.",
+		"Last line: \"Can you beat it? https://wibolton.github.io/word-chain/solo.html\".",
+		"",
+		"Both games also have a \"Share record\" button. Its text starts \"Word Chain: my record\" or \"Word Chain Solo: my record\" and is a summary, not a result: ignore it."
+	],
+	"contact": {
+		"name": "TODO: ask the developer",
+		"email": "TODO: ask the developer"
+	},
+	"confirmed": {
+		"released": false,
+		"samePuzzleForEveryone": false,
+		"generalAudience": false
+	},
+	"samples": [
+		{
+			"name": "Best: beat Impossible",
+			"case": "best",
+			"text": "Word Chain, daily word (19 Dec)\n🏆 I beat Impossible in 5 words!\n\nCan you beat it? https://wibolton.github.io/word-chain/",
+			"results": [
+				{
+					"game": "Word Chain",
+					"puzzle": {
+						"date": "2026-12-19",
+						"text": "19 Dec"
+					},
+					"outcome": "solved",
+					"score": {
+						"value": 5,
+						"display": "5",
+						"text": "I beat Impossible in 5 words"
+					},
+					"parts": [
+						{
+							"label": "Level",
+							"value": "Impossible",
+							"display": "Impossible",
+							"text": "Impossible"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Typical: beat Medium",
+			"case": "typical",
+			"text": "Word Chain, daily word (19 Dec)\n🎉 I beat Medium in 12 words!\n\nCan you beat it? https://wibolton.github.io/word-chain/",
+			"results": [
+				{
+					"game": "Word Chain",
+					"puzzle": {
+						"date": "2026-12-19",
+						"text": "19 Dec"
+					},
+					"outcome": "solved",
+					"score": {
+						"value": 12,
+						"display": "12",
+						"text": "I beat Medium in 12 words"
+					},
+					"parts": [
+						{
+							"label": "Level",
+							"value": "Medium",
+							"display": "Medium",
+							"text": "Medium"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Failed: the computer won",
+			"case": "failed",
+			"text": "Word Chain, daily word (19 Dec)\n🤖 Hard beat me in 12 words 🧱\n\nCan you beat it? https://wibolton.github.io/word-chain/",
+			"results": [
+				{
+					"game": "Word Chain",
+					"puzzle": {
+						"date": "2026-12-19",
+						"text": "19 Dec"
+					},
+					"outcome": "failed",
+					"score": {
+						"value": null,
+						"display": "Lost",
+						"text": "Hard beat me in 12 words"
+					},
+					"parts": [
+						{
+							"label": "Level",
+							"value": "Hard",
+							"display": "Hard",
+							"text": "Hard"
+						},
+						{
+							"label": "Ending",
+							"value": "Trapped",
+							"display": "Trapped",
+							"text": "🧱"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Climbed levels with Keep playing, then lost on a timeout",
+			"case": "other",
+			"text": "Word Chain, daily word (19 Dec)\n🤖 Medium ✅ → Hard ✅ → Impossible ❌⏰, 12 words (30s turns)\n\nCan you beat it? https://wibolton.github.io/word-chain/",
+			"results": [
+				{
+					"game": "Word Chain",
+					"puzzle": {
+						"date": "2026-12-19",
+						"text": "19 Dec"
+					},
+					"outcome": "failed",
+					"score": {
+						"value": null,
+						"display": "Lost",
+						"text": "Impossible ❌⏰, 12 words"
+					},
+					"parts": [
+						{
+							"label": "Level",
+							"value": "Impossible",
+							"display": "Impossible",
+							"text": "Impossible"
+						},
+						{
+							"label": "Ending",
+							"value": "Timed out",
+							"display": "Timed out",
+							"text": "⏰"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Climbed levels with Keep playing, then won",
+			"case": "other",
+			"text": "Word Chain, daily word (19 Dec)\n🏆 Medium ✅ → Hard ✅ → Impossible ✅, 12 words!\n\nCan you beat it? https://wibolton.github.io/word-chain/",
+			"results": [
+				{
+					"game": "Word Chain",
+					"puzzle": {
+						"date": "2026-12-19",
+						"text": "19 Dec"
+					},
+					"outcome": "solved",
+					"score": {
+						"value": 12,
+						"display": "12",
+						"text": "Impossible ✅, 12 words"
+					},
+					"parts": [
+						{
+							"label": "Level",
+							"value": "Impossible",
+							"display": "Impossible",
+							"text": "Impossible"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Best: a long word",
+			"case": "best",
+			"text": "Word Chain Solo, daily word (19 Dec)\n🧠 \"stationary\" (10) 🏳️\n\nCan you beat it? https://wibolton.github.io/word-chain/solo.html",
+			"results": [
+				{
+					"game": "Word Chain Solo",
+					"puzzle": {
+						"date": "2026-12-19",
+						"text": "19 Dec"
+					},
+					"outcome": "solved",
+					"score": {
+						"value": 10,
+						"display": "10",
+						"text": "\"stationary\" (10)"
+					},
+					"parts": [
+						{
+							"label": "Ending",
+							"value": "Gave up",
+							"display": "Gave up",
+							"text": "🏳️"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Typical: stuck with a medium word",
+			"case": "typical",
+			"text": "Word Chain Solo, daily word (19 Dec)\n🧠 \"planet\" (6) 🧱\n\nCan you beat it? https://wibolton.github.io/word-chain/solo.html",
+			"results": [
+				{
+					"game": "Word Chain Solo",
+					"puzzle": {
+						"date": "2026-12-19",
+						"text": "19 Dec"
+					},
+					"outcome": "solved",
+					"score": {
+						"value": 6,
+						"display": "6",
+						"text": "\"planet\" (6)"
+					},
+					"parts": [
+						{
+							"label": "Ending",
+							"value": "Trapped",
+							"display": "Trapped",
+							"text": "🧱"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Solo: ran out of time, and a new personal best",
+			"case": "other",
+			"text": "Word Chain Solo, daily word (19 Dec)\n🧠 \"fish\" (4) - new best! ⏰\n\nCan you beat it? https://wibolton.github.io/word-chain/solo.html",
+			"results": [
+				{
+					"game": "Word Chain Solo",
+					"puzzle": {
+						"date": "2026-12-19",
+						"text": "19 Dec"
+					},
+					"outcome": "solved",
+					"score": {
+						"value": 4,
+						"display": "4",
+						"text": "\"fish\" (4)"
+					},
+					"parts": [
+						{
+							"label": "Ending",
+							"value": "Timed out",
+							"display": "Timed out",
+							"text": "⏰"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Ignored: not the daily word (vs the computer)",
+			"case": "other",
+			"text": "Word Chain\n🎉 I beat Hard in 5 words!\n\nCan you beat it? https://wibolton.github.io/word-chain/",
+			"results": []
+		},
+		{
+			"name": "Ignored: not the daily word (Solo)",
+			"case": "other",
+			"text": "Word Chain Solo\n🧠 \"planet\" (6) 🧱\n\nCan you beat it? https://wibolton.github.io/word-chain/solo.html",
+			"results": []
+		},
+		{
+			"name": "Ignored: a record summary, not a puzzle result",
+			"case": "other",
+			"text": "Word Chain: my record\nAll games: 3 won, 1 lost (Medium 2-0, Hard 1-1)\n⬜⬜⬜⬜⬜⬜🎉  🔥 3 days in a row\n\nCan you beat it? https://wibolton.github.io/word-chain/",
+			"results": []
+		}
+	]
+}
+		</script>
+
+		<style>
+			/* Colours and sizes copied from the Daily Scores web app. */
+			.light {
+				color-scheme: light;
+				--paper: oklch(0.965 0.012 85);
+				--card: oklch(0.995 0.006 85);
+				--quiet: oklch(0.24 0.02 60 / 0.07);
+				--ink: oklch(0.24 0.02 60);
+				--muted: oklch(0.52 0.03 60);
+				--accent: oklch(0.5 0.16 45);
+				--you: oklch(0.94 0.035 60);
+				--border: oklch(0.24 0.02 60 / 0.12);
+				--danger: oklch(0.5 0.18 18);
+			}
+			.dark {
+				color-scheme: dark;
+				--paper: oklch(0.18 0.012 55);
+				--card: oklch(0.235 0.014 55);
+				--quiet: oklch(0.95 0.008 85 / 0.1);
+				--ink: oklch(0.95 0.008 85);
+				--muted: oklch(0.7 0.02 80);
+				--accent: oklch(0.82 0.13 60);
+				--you: oklch(0.33 0.06 45);
+				--border: oklch(0.95 0.008 85 / 0.1);
+				--danger: oklch(0.74 0.16 18);
+			}
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				max-width: 70rem;
+				margin: 0 auto;
+				padding: 1.5rem;
+				font: 550 1rem/1.4 system-ui, sans-serif;
+				background: var(--paper);
+				color: var(--ink);
+			}
+			#themes {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+				gap: 1rem;
+			}
+			#themes > section {
+				min-width: 0;
+				padding: 1.25rem;
+				border: 1px solid var(--border);
+				border-radius: 18px;
+				background: var(--paper);
+				color: var(--ink);
+			}
+			#problems:not(:empty) {
+				padding: 1rem 2.25rem;
+				border: 2px solid var(--danger);
+				border-radius: 12px;
+			}
+			h2 {
+				margin: 2rem 0 0.75rem;
+				font-size: 1.125rem;
+			}
+			h2:first-child {
+				margin-top: 0;
+			}
+			.note {
+				color: var(--muted);
+				font-size: 0.8125rem;
+			}
+			pre {
+				margin: 1.25rem 0 0.5rem;
+				padding: 0.75rem 1rem;
+				border-radius: 12px;
+				background: var(--quiet);
+				font-size: 0.8125rem;
+				white-space: pre-wrap;
+				overflow-wrap: anywhere;
+			}
+			.panel {
+				overflow: hidden;
+				border: 1px solid var(--border);
+				border-radius: 18px;
+				background: var(--card);
+			}
+			.row {
+				display: flex;
+				align-items: center;
+				gap: 0.6rem;
+				padding: 0.8rem 1rem;
+			}
+			.row > b:first-of-type {
+				flex: 1;
+			}
+			.row + .row {
+				border-top: 1px solid var(--border);
+			}
+			.rank {
+				width: 1.5rem;
+				color: var(--muted);
+			}
+			.you {
+				background: var(--you);
+			}
+			.info {
+				padding: 0 1rem 0.5rem;
+			}
+			.strip {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px 26px;
+				padding: 12px 14px 14px 3rem;
+				background: var(--quiet);
+			}
+			.label {
+				display: block;
+				overflow: hidden;
+				font-size: 0.5625rem;
+				font-weight: 700;
+				letter-spacing: 0.12em;
+				text-overflow: ellipsis;
+				text-transform: uppercase;
+				white-space: nowrap;
+				opacity: 0.85;
+			}
+			.unearned {
+				filter: brightness(0);
+				opacity: 0.3;
+			}
+			.icon {
+				flex: none;
+				border-radius: 22%;
+				object-fit: cover;
+			}
+			.icons {
+				display: flex;
+				align-items: end;
+				gap: 1rem;
+				margin-bottom: 0.75rem;
+				padding: 1rem;
+			}
+			.card {
+				overflow: hidden;
+				border-radius: 24px;
+				background: linear-gradient(150deg, oklch(0.55 0.16 45), oklch(0.46 0.15 32));
+				color: #fff;
+			}
+			.card .top {
+				display: flex;
+				align-items: center;
+				gap: 0.6rem;
+				padding: 15px 20px 13px;
+			}
+			.card .top .label {
+				flex: 1;
+				font-size: 0.6875rem;
+			}
+			.figure {
+				display: flex;
+				border-top: 1px solid rgb(0 0 0 / 0.2);
+			}
+			.numeral {
+				flex: 1;
+				align-self: center;
+				padding: 18px 20px;
+				font-size: 3.25rem;
+				font-weight: 750;
+				letter-spacing: -0.035em;
+				line-height: 1.05;
+				text-align: center;
+			}
+			.slots {
+				flex: 0 0 122px;
+				width: 122px;
+				border-left: 1px solid rgb(0 0 0 / 0.2);
+			}
+			.slots div {
+				padding: 5px 13px;
+			}
+			.slots div + div {
+				border-top: 1px solid rgb(0 0 0 / 0.2);
+			}
+			.band {
+				display: flex;
+				justify-content: space-between;
+				gap: 0.75rem;
+				padding: 11px 20px;
+				border-top: 1px solid rgb(0 0 0 / 0.2);
+				background: rgb(0 0 0 / 0.09);
+				font-size: 0.8125rem;
+				font-weight: 700;
+			}
+		</style>
+	</head>
+	<body class="light">
+		<h1 id="title"></h1>
+		<p class="note">
+			A mock-up of how the samples will look. The real web, iOS and Android apps differ a little.
+		</p>
+		<ul id="problems"></ul>
+		<main id="themes"></main>
+
+		<script id="checks">
+			/** Lists what stops us adding the game. Runs on this page, and in Node from a terminal. */
+			function findProblems(bundle) {
+				const problems = [];
+				const need = (ok, message) => ok || problems.push(message);
+
+				for (const key of "name platforms requiresPurchase schedule games symbols languages shareFormat contact confirmed samples".split(
+					" ",
+				)) {
+					need(bundle[key] !== undefined, `"${key}" is missing.`);
+				}
+				if (problems.length > 0) {
+					return problems;
+				}
+
+				const links = {
+					web: /^https:\/\//,
+					ios: /^https:\/\/apps\.apple\.com\/.*\bid\d+/,
+					android: /^https:\/\/play\.google\.com\/store\/apps\/details\?.*\bid=\w+(\.\w+)+/,
+				};
+				need(Object.keys(bundle.platforms).length > 0, "Add a link for each platform.");
+				for (const [platform, app] of Object.entries(bundle.platforms)) {
+					need(links[platform]?.test(app.url), `platforms.${platform} needs a full https link: your web address, or its App Store or Play Store page.`);
+				}
+				for (const key of "released samePuzzleForEveryone generalAudience".split(
+					" ",
+				)) {
+					need(bundle.confirmed[key] === true, `Ask the developer to confirm "${key}", then set it to true.`);
+				}
+
+				const oneOf = (value, allowed) => allowed.split(" ").includes(value);
+				const directions = "lower higher";
+				for (const game of bundle.games) {
+					need(
+						oneOf(game.category, "word crossword connections grid deduction trivia geography film_music skill"),
+						`${game.name}: "category" must be word, crossword, connections, grid, deduction, trivia, geography, film_music or skill.`,
+					);
+					need(
+						oneOf(game.score.unit, "attempts duration points count delta percent medal stars"),
+						`${game.name}: "score.unit" must be attempts, duration, points, count, delta, percent, medal or stars.`,
+					);
+					need(oneOf(game.score.better, directions), `${game.name}: "score.better" must be lower or higher.`);
+					if (game.score.tiebreaker) {
+						need(
+							oneOf(game.score.tiebreaker.better, directions),
+							`${game.name}: "score.tiebreaker.better" must be lower or higher.`,
+						);
+					}
+					need(
+						game.parts.length <= 3,
+						`${game.name} has ${game.parts.length} parts. A score card shows three, so keep the three that matter most.`,
+					);
+					for (const spec of game.parts) {
+						need(spec.label.length <= 12, `${game.name}: shorten the label "${spec.label}" to about 10 characters.`);
+						need(oneOf(spec.kind, "number flag category"), `${game.name}: ${spec.label}'s "kind" must be number, flag or category.`);
+						if (spec.kind === "number") {
+							need(oneOf(spec.better, directions), `${game.name}: ${spec.label}'s "better" must be lower or higher.`);
+						}
+					}
+
+					const own = bundle.samples.flatMap((sample) =>
+						sample.results
+							.filter((result) => result.game === game.name)
+							.map((result) => ({ ...result, case: sample.case })),
+					);
+					for (const wanted of ["best", "typical", ...(game.canFail ? ["failed"] : [])]) {
+						need(
+							own.some((result) => result.case === wanted),
+							`${game.name} needs a "${wanted}" sample.`,
+						);
+					}
+					const solved = own.filter((result) => result.outcome !== "failed");
+					for (const failure of own.filter((result) => result.outcome === "failed")) {
+						need(
+							!solved.some((result) => result.score.text === failure.score.text),
+							`${game.name}: "${failure.score.text}" is both a failed and a solved score, so we can't tell a loss from a win.`,
+						);
+					}
+				}
+
+				const puzzleNumber = numberFromAnchor(bundle.schedule);
+				for (const { name, text, results } of bundle.samples) {
+					const quotes = (value, what) =>
+						need(value && text.includes(value), `${name}: "${value}" (${what}) is not in the text.`);
+					for (const game of bundle.games) {
+						const matches = game.identifiers.every((value) => text.includes(value));
+						const listed = results.some((result) => result.game === game.name);
+						need(matches || !listed, `${name}: the text doesn't contain all of ${game.name}'s identifiers.`);
+						need(listed || !matches, `${name}: the text could also be ${game.name}. Give each game an identifier no other has.`);
+					}
+					for (const result of results) {
+						const game = bundle.games.find((candidate) => candidate.name === result.game);
+						if (!game) {
+							problems.push(`${name}: "${result.game}" is not in games.`);
+							continue;
+						}
+						quotes(result.puzzle.text, "puzzle");
+						const expected = puzzleNumber(result.puzzle.date);
+						need(
+							result.puzzle.number === undefined || expected === undefined || result.puzzle.number === expected,
+							`${name}: by schedule.anchor, ${result.puzzle.date} is puzzle ${expected}, not ${result.puzzle.number}.`,
+						);
+						const weekday = "sun mon tue wed thu fri sat".split(" ")[new Date(result.puzzle.date).getUTCDay()];
+						need(
+							!weekday || !bundle.schedule.playDays || bundle.schedule.playDays.includes(weekday),
+							`${name}: ${result.puzzle.date} is a ${weekday}, which isn't in schedule.playDays.`,
+						);
+						if (game.flawless) {
+							need(typeof result.flawless === "boolean", `${name}: set "flawless" to true or false.`);
+						} else {
+							need(result.flawless !== true, `${name}: the result is flawless, but ${game.name} has no "flawless" rule.`);
+						}
+						for (const part of result.parts ?? []) {
+							need(
+								game.parts.some((spec) => spec.label === part.label),
+								`${name}: "${part.label}" is not one of ${game.name}'s parts.`,
+							);
+						}
+						quotes(result.score.text, "score");
+						for (const spec of game.parts) {
+							const part = result.parts?.find((candidate) => candidate.label === spec.label);
+							if (part && !part.implied) {
+								quotes(part.text, spec.label);
+							} else {
+								need(spec.whenMissing, `${name}: say what it means when ${spec.label} is missing, in "whenMissing".`);
+							}
+						}
+					}
+				}
+				return problems;
+			}
+
+			/** Returns a function from a date to its puzzle number, counting only play days from the anchor. */
+			function numberFromAnchor({ anchor, playDays }) {
+				const day = 86_400_000;
+				const weekdays = "sun mon tue wed thu fri sat".split(" ");
+				const start = Date.parse(anchor?.date);
+				return (date) => {
+					const end = Date.parse(date);
+					if (!Number.isInteger(anchor?.number) || Number.isNaN(start) || Number.isNaN(end)) {
+						return undefined;
+					}
+					if ((end - start) % day !== 0 || Math.abs(end - start) > 100 * 366 * day) {
+						return undefined;
+					}
+					const step = end >= start ? 1 : -1;
+					let number = anchor.number;
+					for (let time = start; time !== end; ) {
+						time += step * day;
+						if (!playDays || playDays.includes(weekdays[new Date(time).getUTCDay()])) {
+							number += step;
+						}
+					}
+					return number;
+				};
+			}
+
+			if (typeof document === "undefined") {
+				const html = require("node:fs").readFileSync(process.argv[2], "utf8");
+				const data = /id="bundle">([\s\S]*?)<\/script>/.exec(html)[1];
+				const problems = findProblems(JSON.parse(data));
+				console.log(problems.join("\n") || "No problems found.");
+				process.exitCode = problems.length > 0 ? 1 : 0;
+			}
+		</script>
+
+		<script>
+			const bundle = JSON.parse(document.getElementById("bundle").textContent);
+
+			/** Makes an element. Text is never read as HTML. */
+			function el(tag, className, ...children) {
+				const node = document.createElement(tag);
+				node.className = className;
+				node.append(...children.filter((child) => child !== null && child !== undefined));
+				return node;
+			}
+
+			function icon(size) {
+				const image = el("img", "icon");
+				Object.assign(image, { src: "icon.png", alt: "", width: size, height: size });
+				return image;
+			}
+
+			const label = (text) => el("span", "label", text);
+			const badge = ({ flawless }) =>
+				flawless === undefined ? null : el("span", flawless ? "" : "unearned", "💎");
+			const figures = (parts) => parts.map((part) => el("div", "", label(part.label), part.display));
+
+			function scoreCard(game, result) {
+				const parts = result.parts ?? [];
+				const day = new Date(result.puzzle.date).toLocaleDateString(undefined, {
+					weekday: "short",
+					day: "numeric",
+					month: "short",
+					timeZone: "UTC",
+				});
+				return el(
+					"article",
+					"card",
+					el("div", "top", icon(24), label(day), badge(result)),
+					el(
+						"div",
+						"figure",
+						el("div", "numeral", result.score.display),
+						parts.length > 0 ? el("div", "slots", ...figures(parts.slice(0, 3))) : null,
+					),
+					result.detail
+						? el(
+								"div",
+								"band",
+								game.detail.label.toUpperCase(),
+								el("span", "", result.detail.join(game.detail.kind === "grid" ? "" : " ")),
+							)
+						: null,
+				);
+			}
+
+			/** Failures last and unranked, then score, tiebreaker and flawless, as the server ranks them. */
+			function leaderboard(game, results) {
+				const { better, tiebreaker } = game.score;
+				const order = (direction, a, b) => (direction === "lower" ? a - b : b - a);
+				const compare = (a, b) =>
+					(a.outcome === "failed") - (b.outcome === "failed") ||
+					order(better, a.score.value, b.score.value) ||
+					(tiebreaker ? order(tiebreaker.better, a.tiebreaker, b.tiebreaker) : 0) ||
+					Boolean(b.flawless) - Boolean(a.flawless);
+				const sorted = [...results].sort(compare);
+				let rank = 0;
+				return el(
+					"div",
+					"panel",
+					...sorted.flatMap((result, index) => {
+						const tied = index > 0 && compare(sorted[index - 1], result) === 0;
+						rank = tied ? rank : index + 1;
+						const failed = result.outcome === "failed";
+						const you = index === 1;
+						return [
+							el(
+								"div",
+								you ? "row you" : "row",
+								el("span", "rank", failed ? "–" : tied ? "=" : String(rank)),
+								el("b", "", you ? "You" : `Player ${index + 1}`),
+								badge(result),
+								el("b", "", result.score.display),
+							),
+							you ? el("div", "strip", ...figures(result.parts ?? [])) : null,
+						];
+					}),
+				);
+			}
+
+			function preview(theme) {
+				const sections = bundle.games.flatMap((game) => {
+					const shown = bundle.samples.flatMap((sample) =>
+						sample.results
+							.filter((result) => result.game === game.name)
+							.map((result) => ({ sample, result })),
+					);
+					return [
+						el("h2", "", `${game.name}: listing`),
+						el(
+							"div",
+							"panel",
+							el("div", "row", icon(32), el("b", "", game.name)),
+							el(
+								"div",
+								"info",
+								el("p", "", game.summary),
+								el("p", "note", game.description),
+								el("p", "note", `${game.category} · ${Object.keys(bundle.platforms).join(", ")}`),
+							),
+						),
+						el("h2", "", `${game.name}: score cards`),
+						...shown.flatMap(({ sample, result }) => [
+							el("pre", "", sample.text),
+							scoreCard(game, result),
+						]),
+						el("h2", "", `${game.name}: leaderboard`),
+						el("p", "note", "Every sample, ranked as if they were for one day, with one row open."),
+						leaderboard(
+							game,
+							shown.map(({ result }) => result),
+						),
+					];
+				});
+				const sizes = () => [16, 20, 24, 32, 36, 56].map(icon);
+				return el(
+					"section",
+					theme,
+					...sections,
+					el("h2", "", "Icon, from 16 to 56 points"),
+					el("div", "icons", ...sizes()),
+					el("div", "icons panel", ...sizes()),
+					el("div", "icons card", ...sizes()),
+				);
+			}
+
+			function showProblem(message) {
+				document.getElementById("problems").append(el("li", "", message));
+			}
+
+			document.getElementById("title").append(`${bundle.name} on Daily Scores`);
+			findProblems(bundle).forEach(showProblem);
+			document.getElementById("themes").append(preview("light"), preview("dark"));
+
+			const test = new Image();
+			test.onload = () => {
+				if (test.naturalWidth !== test.naturalHeight || test.naturalWidth < 256) {
+					showProblem("icon.png must be square, and at least 256×256.");
+				}
+			};
+			test.onerror = () => showProblem("icon.png is missing. Put it beside this file.");
+			test.src = "icon.png";
+		</script>
+	</body>
+</html>
