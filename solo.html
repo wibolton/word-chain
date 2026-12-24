@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Word Chain Solo","url":"https://wibolton.github.io/word-chain/solo.html","description":"A solo word game: chain real words one letter at a time and find the longest word you can reach.","genre":"Word game","gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}</script>
 <title>Word Chain Solo: find the longest word</title>
-<link rel="stylesheet" href="style.css?v=67">
+<link rel="stylesheet" href="style.css?v=68">
 <style>
   .solo-score { text-align: center; margin: 10px 0 0; }
   .solo-score .num { font-size: 2.2rem; font-weight: 700; display: block; font-variant-numeric: tabular-nums; }
@@ -65,7 +65,12 @@
     <div class="share" id="share" hidden>
       <div class="share-row">
         <button id="sharebtn" type="button">Share result</button>
-        <label class="check"><input type="checkbox" id="sharewords"> <span>Include the words</span></label>
+        <button id="sharetoggle" type="button" aria-label="Choose which words to share" aria-expanded="false" aria-controls="shareoptions"></button>
+      </div>
+      <div class="share-options" id="shareoptions" hidden>
+        <label class="check"><input type="checkbox" id="sharefirst"> <span>Include starting word</span></label>
+        <label class="check"><input type="checkbox" id="sharelast" checked> <span>Include final word</span></label>
+        <label class="check"><input type="checkbox" id="sharewords"> <span>Include full chain</span></label>
       </div>
       <pre class="share-preview" id="sharepreview"></pre>
     </div>
@@ -128,7 +133,7 @@
 <script src="js/daily.js?v=60"></script>
 <script>window.FUNSTATS_NAMESPACE = 'solo';</script>
 <script src="js/funstats.js?v=7"></script>
-<script src="solo.js?v=25"></script>
+<script src="solo.js?v=26"></script>
 <script data-goatcounter="https://wordchain.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>
 /* Switching mode is a page change: keep the scroll position so the new mode opens where you were. */

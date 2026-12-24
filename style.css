@@ -199,8 +199,21 @@ button.small { min-height: 36px; padding: 4px 14px; font-size: 14px; }
 
 /* ---- share ---- */
 .share { margin-top: 12px; text-align: left; }
-.share-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
-.share-row button { flex: none; }
+.share-row { display: flex; position: relative; }       /* positioned so the button sits on top of the options panel */
+#sharebtn { flex: 1; border-radius: 12px 0 0 12px; }
+#sharetoggle { flex: none; width: 48px; padding: 0; border-left: 1px solid var(--card); border-radius: 0 12px 12px 0; }
+#sharetoggle::before {
+  content: ""; display: inline-block; width: 8px; height: 8px;
+  border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg);
+}
+#sharetoggle[aria-expanded=true]::before { transform: translateY(2px) rotate(225deg); }
+/* Tucked under the button's rounded corners, so the two read as one piece. */
+.share-options:not([hidden]) {
+  display: grid; margin-top: -12px; padding: 18px 14px 6px;
+  border-radius: 0 0 12px 12px; background: var(--bg);
+  box-shadow: inset 0 14px 6px -2px rgba(0, 0, 0, .15), inset 0 0 4px rgba(0, 0, 0, .15);
+}
+.share-options .check { min-height: 34px; }
 .check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-size: 15px; }
 .check input { width: 20px; height: 20px; accent-color: var(--you); margin: 0; }
 .share-preview {
