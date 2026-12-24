@@ -97,17 +97,18 @@
 	],
 	"shareFormat": [
 		"Word Chain (against the computer):",
-		"Line 1: \"Word Chain, daily word (D Mon)\", e.g. \"Word Chain, daily word (19 Dec)\". The date is day and short month in English with no year, in the player's own timezone. The daily word is the same every year on a given date. Only the first game each day opens with the daily word. Any other game, or one where the player moves first, starts with just \"Word Chain\" and has no puzzle, so ignore it.",
+		"Line 1: \"Word Chain, daily word (D Mon)\", e.g. \"Word Chain, daily word (19 Dec)\". If the player ticks \"Include first word\", the starting word follows the date inside the brackets: \"(19 Dec: BUD)\". The date is day and short month in English with no year, in the player's own timezone. The daily word is the same every year on a given date. Only the first game each day opens with the daily word. Any other game, or one where the player moves first, starts with just \"Word Chain\" (or \"Word Chain, starting word BUD\" with that option ticked) and has no puzzle, so ignore it.",
 		"Line 2, a win: \"🎉 I beat <Level> in <N> words!\" (🏆 when the level is Impossible). N is the number of words played by both sides, \"1 word\" if only one.",
+		"If the player ticks \"Include last word\", \" with <WORD>\" follows the word count, e.g. \"🎉 I beat Medium in 12 words with PILL!\" or \"🤖 Hard beat me in 12 words with PILL 🧱\". It is only extra detail: the score is unchanged.",
 		"Line 2, a loss: \"🤖 <Level> beat me in <N> words <end>\", where <end> is 🧱 (trapped), 🏳️ (gave up) or ⏰ (timed out).",
-		"Line 2 after Keep playing: a ladder of the levels in the one game, e.g. \"🤖 Medium ✅ → Hard ✅ → Impossible ❌⏰, 12 words (30s turns)\". The last level is the one that counts. A win ends with ✅ and \"!\"; a loss ends with ❌ and the end symbol. The turn limit in brackets appears only when a timer is on.",
+		"Line 2 after Keep playing: a ladder of the levels in the one game, e.g. \"🤖 Medium ✅ → Hard ✅ → Impossible ❌⏰, 12 words (30s turns)\". The last level is the one that counts. A win ends with ✅ and \"!\"; a loss ends with ❌ and the end symbol. The turn limit in brackets appears only when a timer is on. With \"Include last word\" the final level reads \"Impossible (PILL ❌⏰)\" in place of \"Impossible ❌⏰\".",
 		"Line 3 (optional, when the player ticks \"Include the words\"): the words played, joined with →, ending with the end symbol after a loss.",
 		"Last line: \"Can you beat it? https://wibolton.github.io/word-chain/\", after a blank line.",
 		"The player chooses the level, so the same daily word is played at all four. The ranking proposal is by words, fewer is better on a win; the level is shown beside it.",
 		"",
 		"Word Chain Solo (no opponent):",
-		"Line 1: \"Word Chain Solo, daily word (D Mon)\". As above, a game without the daily word has just \"Word Chain Solo\": ignore it.",
-		"Line 2: '🧠 \"<longest word>\" (<its letters>) <end>', with the same end symbols. The score is the number of letters in the longest word. \" - new best!\" may follow the brackets when it beats the player's own best: a personal mark, so ignore it.",
+		"Line 1: \"Word Chain Solo, daily word (D Mon)\", or \"(D Mon: BUD)\" with the first word ticked. As above, a game without the daily word starts with just \"Word Chain Solo\" (or \"Word Chain Solo, starting word BUD\"): ignore it.",
+		"Line 2: '🧠 \"<longest word>\" (<its letters>) <end>', with the same end symbols. The score is the number of letters in the longest word. \" - new best!\" may follow the brackets when it beats the player's own best: a personal mark, so ignore it. With \"Include last word\", \", ended on PILL\" (or \" Ended on PILL\" after \" - new best!\") follows: extra detail only.",
 		"Line 3 (optional): the words played, as above.",
 		"Last line: \"Can you beat it? https://wibolton.github.io/word-chain/solo.html\".",
 		"",
@@ -358,6 +359,170 @@
 					]
 				}
 			]
+		},
+		{
+			"name": "Word Chain with the first and last word ticked",
+			"case": "other",
+			"text": "Word Chain, daily word (19 Dec: BUD)\n🎉 I beat Medium in 12 words with PILL!\n\nCan you beat it? https://wibolton.github.io/word-chain/",
+			"results": [
+				{
+					"game": "Word Chain",
+					"puzzle": {
+						"date": "2026-12-19",
+						"text": "19 Dec"
+					},
+					"outcome": "solved",
+					"score": {
+						"value": 12,
+						"display": "12",
+						"text": "I beat Medium in 12 words"
+					},
+					"parts": [
+						{
+							"label": "Level",
+							"value": "Medium",
+							"display": "Medium",
+							"text": "Medium"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Word Chain loss with the last word ticked",
+			"case": "other",
+			"text": "Word Chain, daily word (19 Dec)\n🤖 Hard beat me in 12 words with PILL 🧱\n\nCan you beat it? https://wibolton.github.io/word-chain/",
+			"results": [
+				{
+					"game": "Word Chain",
+					"puzzle": {
+						"date": "2026-12-19",
+						"text": "19 Dec"
+					},
+					"outcome": "failed",
+					"score": {
+						"value": null,
+						"display": "Lost",
+						"text": "Hard beat me in 12 words"
+					},
+					"parts": [
+						{
+							"label": "Level",
+							"value": "Hard",
+							"display": "Hard",
+							"text": "Hard"
+						},
+						{
+							"label": "Ending",
+							"value": "Trapped",
+							"display": "Trapped",
+							"text": "🧱"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Word Chain Keep playing ladder, loss, with first and last word ticked",
+			"case": "other",
+			"text": "Word Chain, daily word (19 Dec: BUD)\n🤖 Medium ✅ → Hard ✅ → Impossible (PILL ❌⏰), 12 words (30s turns)\n\nCan you beat it? https://wibolton.github.io/word-chain/",
+			"results": [
+				{
+					"game": "Word Chain",
+					"puzzle": {
+						"date": "2026-12-19",
+						"text": "19 Dec"
+					},
+					"outcome": "failed",
+					"score": {
+						"value": null,
+						"display": "Lost",
+						"text": "Impossible (PILL ❌⏰), 12 words"
+					},
+					"parts": [
+						{
+							"label": "Level",
+							"value": "Impossible",
+							"display": "Impossible",
+							"text": "Impossible"
+						},
+						{
+							"label": "Ending",
+							"value": "Timed out",
+							"display": "Timed out",
+							"text": "⏰"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Solo with the first and last word ticked",
+			"case": "other",
+			"text": "Word Chain Solo, daily word (19 Dec: BUD)\n🧠 \"planet\" (6), ended on PILL 🧱\n\nCan you beat it? https://wibolton.github.io/word-chain/solo.html",
+			"results": [
+				{
+					"game": "Word Chain Solo",
+					"puzzle": {
+						"date": "2026-12-19",
+						"text": "19 Dec"
+					},
+					"outcome": "solved",
+					"score": {
+						"value": 6,
+						"display": "6",
+						"text": "\"planet\" (6)"
+					},
+					"parts": [
+						{
+							"label": "Ending",
+							"value": "Trapped",
+							"display": "Trapped",
+							"text": "🧱"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Solo with a new best and the last word ticked",
+			"case": "other",
+			"text": "Word Chain Solo, daily word (19 Dec)\n🧠 \"planet\" (6) - new best! Ended on PILL 🧱\n\nCan you beat it? https://wibolton.github.io/word-chain/solo.html",
+			"results": [
+				{
+					"game": "Word Chain Solo",
+					"puzzle": {
+						"date": "2026-12-19",
+						"text": "19 Dec"
+					},
+					"outcome": "solved",
+					"score": {
+						"value": 6,
+						"display": "6",
+						"text": "\"planet\" (6)"
+					},
+					"parts": [
+						{
+							"label": "Ending",
+							"value": "Trapped",
+							"display": "Trapped",
+							"text": "🧱"
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Ignored: not the daily word, starting word ticked (vs the computer)",
+			"case": "other",
+			"text": "Word Chain, starting word BUD\n🎉 I beat Medium in 12 words!\n\nCan you beat it? https://wibolton.github.io/word-chain/",
+			"results": []
+		},
+		{
+			"name": "Ignored: not the daily word, starting word ticked (Solo)",
+			"case": "other",
+			"text": "Word Chain Solo, starting word BUD\n🧠 \"planet\" (6) 🧱\n\nCan you beat it? https://wibolton.github.io/word-chain/solo.html",
+			"results": []
 		},
 		{
 			"name": "Ignored: not the daily word (vs the computer)",
