@@ -304,7 +304,7 @@ const CONFETTI_COLOURS = ['#e27d62', '#4fae95', '#f2c14e', '#6c8ef5', '#d77fd2']
 // Consecutive days the daily game was PLAYED (won or lost, doesn't matter). Only a missed day breaks it.
 let streak = loadStreak();
 
-// A history entry is the exact emoji used for that day, matching the share text: 🏆 or 🎉 for a win,
+// A history entry is the exact emoji used for that day, matching the share text: a medal or 🏆 for a win,
 // 🧱 / 🏳️ / ⏰ for how a loss happened.
 function loadStreak() {
   try {
@@ -325,8 +325,10 @@ function saveStreak() {
 
 const LOSS_ICON = { trapped: '🧱', gaveup: '🏳️', timeout: '⏰' };
 
-/** The exact icon the share text would use for this result: 🏆 only for beating Impossible, 🎉 for any other win. */
-const resultIcon = (won, ending, lvl) => won ? (lvl === 'expert' ? '🏆' : '🎉') : (LOSS_ICON[ending] || '🧱');
+const WIN_ICON = { easy: '🥉', medium: '🥈', hard: '🥇', expert: '🏆' };
+
+/** The exact icon the share text would use for this result: the level's medal for a win. */
+const resultIcon = (won, ending, lvl) => won ? WIN_ICON[lvl] : (LOSS_ICON[ending] || '🧱');
 
 function updateStreak(won, day, ending, lvl) {
   if (streak.lastDay === day) return;              // today's game is already recorded (shouldn't normally happen)
@@ -479,7 +481,7 @@ let lastResult = null;                              // { playerWon, levelName } 
 
 function showShare(playerWon, ending, atLevel = level()) {
   lastResult = {
-    playerWon, levelName: levelName(atLevel), daily: currentDaily, turnLimit: turnLimitUsed, ending,
+    playerWon, level: atLevel, levelName: levelName(atLevel), daily: currentDaily, turnLimit: turnLimitUsed, ending,
     // lower levels already beaten earlier in this same game, so a share doesn't pretend it started at the final level
     beaten: [...new Set(levelsBeaten)].filter(id => id !== atLevel).map(levelName),
   };
@@ -507,11 +509,11 @@ function buildShareTextWith({ includeFirstWord, includeLastWord, includeFullChai
   const emojiSuffix = endingEmoji ? endingEmoji : '';
   const finalMark = playerWon ? '✅' : '❌' + emojiSuffix;
   const headline = lastResult.beaten.length
-    ? `${playerWon && name === 'Impossible' ? '🏆' : playerWon ? '🎉' : '🤖'} `
+    ? `${playerWon ? WIN_ICON[lastResult.level] : '🤖'} `
       + [...lastResult.beaten.map(n => `${n} ✅`), `${name} ${last ? `(${last} ${finalMark})` : finalMark}`].join(' → ')
       + `, ${words}${playerWon ? '!' : ''}`
     : playerWon
-      ? `${name === 'Impossible' ? '🏆' : '🎉'} I beat ${name} in ${words}${withLast}!`
+      ? `${WIN_ICON[lastResult.level]} I beat ${name} in ${words}${withLast}!`
       : `🤖 ${name} beat me in ${words}${withLast}${endingEmoji ? ' ' + endingEmoji : ''}`;
   const title = lastResult.daily
     ? `Word Chain, daily word (${lastResult.daily}${first && `: ${first}`})`
