@@ -1,8 +1,8 @@
 'use strict';
 /* The computer player. */
 
-/** Moves the computer may make at `level`: it avoids anything that even looks like a stem clash, if it can. */
 /**
+ * Moves the computer may make at `level`.
  * The computer never plays a word that even loosely shares a stem with one already used, unlike the player, who
  * may (with a warning). If that leaves no move, the computer is simply stuck: see computerStuck in game.js.
  */
