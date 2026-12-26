@@ -21,6 +21,7 @@ let gameOver = false;
 // slider's value at the arbitrary later moment the player happens to give up or time out.
 let activeLevel;
 let computerThinking = false;      // true while it's not the player's turn
+let computerTimer = null;          // the computer's pending move, so a new game can cancel it
 // The difficulty slider holds an index into LEVELS.
 const goesFirst = () => document.querySelector('input[name=first]:checked').value === 'me';
 const level = () => LEVELS[+$('level').value].id;
@@ -244,6 +245,7 @@ function newGame(daily = false) {
   activeLevel = level();
   gameOver = false;
   computerThinking = false;
+  clearTimeout(computerTimer);                        // or it would play its move in the new game
 
   $('history').innerHTML = '';
   if (!playerOpens) addToHistory(current, 'cpu');
@@ -621,7 +623,7 @@ function computerTurn() {
   setStatus('Computer is thinking…');
   computerThinking = true;
   setPlayerControls(false);
-  setTimeout(() => {
+  computerTimer = setTimeout(() => {
     activeLevel = level();                            // pinned for this whole round, however long it takes
     const moves = computerMoves(current, used, activeLevel);
     if (!moves.length) { computerStuck(); return; }
