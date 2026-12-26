@@ -13,6 +13,7 @@ const TIMER_STEP_SECONDS = 10;
 
 let current;                       // the word in play
 let used;                          // every word played so far
+let givenStarter;                  // true if the game opened with a word neither side had to find
 let gameOver = false;
 // The difficulty the CURRENT round is actually being played at: set each time the computer is about to move
 // (or the game opens), and only then. The slider itself can be freely changed at any point - by the player,
@@ -239,6 +240,7 @@ function newGame(daily = false) {
   currentDailyDay = currentDaily ? dailyNumber() : 0;
   current = playerOpens ? '' : currentDaily ? dailyWord() : chooseStarter(level());
   used = playerOpens ? [] : [current];
+  givenStarter = !playerOpens;
   activeLevel = level();
   gameOver = false;
   computerThinking = false;
@@ -491,7 +493,7 @@ function showShare(playerWon, ending, atLevel = level()) {
  */
 function buildShareTextWith({ includeFirstWord, includeLastWord, includeFullChain }) {
   const chips = [...document.querySelectorAll('#history .chip')];
-  const count = chips.length;
+  const count = chips.length - (givenStarter ? 1 : 0);     // the given starting word wasn't a turn
   const first = includeFirstWord ? used[0].toUpperCase() : '';
   const last = includeLastWord && used.length > 1 ? used[used.length - 1].toUpperCase() : '';
   const withLast = last ? ` with ${last}` : '';
