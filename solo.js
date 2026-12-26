@@ -180,6 +180,7 @@ function setPlayerControls(enabled) {
 
 // A good opener has room to grow: a few moves of its own, not a near-instant dead end.
 function isGoodStarter(word) {
+  if (NOT_STARTERS.has(word) || ODD_STARTERS.has(word)) return false;
   const moves = legalMoves(word, [word]);
   return moves.length >= MIN_STARTER_MOVES;
 }

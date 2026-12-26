@@ -3,11 +3,6 @@
 
 const $ = id => document.getElementById(id);
 
-// Words that are frequent online but make poor starting words.
-const NOT_STARTERS = new Set(
-  ('jan feb mar apr jun jul aug sep oct nov dec mon tue wed thu fri sat sun com org inc est tel int ' +
-   'vol min mac las san tom lee sex ass non per ads mrs lol').split(' '));
-
 const COMPUTER_DELAY_MS = 700;
 const TIMER_STEP_SECONDS = 10;
 
@@ -151,12 +146,6 @@ const MIN_STARTER_MOVES = 3;          // enough moves of its own...
 const MIN_FOLLOW_UP_MOVES = 5;        // ...or, with only 1-2 moves, enough moves between the words they lead to
 const MAX_STARTER_RANK = 8000;        // Medium/Hard/Impossible starters must be at least this familiar (frequency rank)
 const NO_REPEAT_GAMES = 15;           // don't reuse a starter within this many games
-
-// Real words that make poor openers at every level: crude words, names, foreign words, Greek letters, abbreviations.
-const ODD_STARTERS = new Set(
-  ('mas ted cor pas sol dis kay ana sic dee hoc rem rex ben joe sim chi phi tit cum bot huh goo sis nil tor ole eff ' +
-   'heh tau tao quo lex roc pow poe moi ish taj raj jin yin aha ooh nee dag dun mot hob ait aga rho doh fro koi wiz ' +
-   'qua nix vim yum lux yep hep sax tho ifs fab').split(' '));
 
 function isGoodStarter(word, vocab) {
   if (word.length !== 3 || NOT_STARTERS.has(word)) return false;
