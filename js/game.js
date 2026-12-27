@@ -1,26 +1,16 @@
 'use strict';
 /* Game flow and page wiring. */
 
-const $ = id => document.getElementById(id);
-
-// Words that are frequent online but make poor starting words.
-const NOT_STARTERS = new Set(
-  ('jan feb mar apr jun jul aug sep oct nov dec mon tue wed thu fri sat sun com org inc est tel int ' +
-   'vol min mac las san tom lee sex ass non per ads mrs lol').split(' '));
-
 const COMPUTER_DELAY_MS = 700;
-const TIMER_STEP_SECONDS = 10;
 
-let current;                       // the word in play
-let used;                          // every word played so far
 let givenStarter;                  // true if the game opened with a word neither side had to find
-let gameOver = false;
 // The difficulty the CURRENT round is actually being played at: set each time the computer is about to move
 // (or the game opens), and only then. The slider itself can be freely changed at any point - by the player,
 // mid-thought, well before they act on it - but a result is always attributed to activeLevel, not to the
 // slider's value at the arbitrary later moment the player happens to give up or time out.
 let activeLevel;
 let computerThinking = false;      // true while it's not the player's turn
+let computerTimer = null;          // the computer's pending move, so a new game can cancel it
 // The difficulty slider holds an index into LEVELS.
 const goesFirst = () => document.querySelector('input[name=first]:checked').value === 'me';
 const level = () => LEVELS[+$('level').value].id;
@@ -41,21 +31,6 @@ function setLevel(id) {
 
 // ---------- Small UI helpers ----------
 
-function setCurrentWord() {
-  const box = $('word');
-  const shown = current || '???';                      // three blank tiles while the player is choosing the opening word
-  box.replaceChildren(...[...shown].map(letter => {
-    const tile = document.createElement('span');
-    tile.className = current ? 'tile' : 'tile blank';
-    tile.textContent = letter;
-    return tile;
-  }));
-  box.style.setProperty('--n', shown.length);
-  box.setAttribute('aria-label', current || 'no word yet');
-}
-function setStatus(text) { $('turn').textContent = text; }
-function setMessage(text) { $('msg').textContent = text; $('msg').classList.remove('prompt'); }
-
 // The input stays read-only rather than disabled while it's not the player's turn: disabling it would blur it,
 // and on mobile a blurred-then-refocused field often can't reopen the keyboard, which is what left the cursor
 // stranded outside the box after every move.
@@ -73,48 +48,10 @@ function addToHistory(word, who) {            // who: 'you' | 'cpu'
   $('history').appendChild(chip);
 }
 
-function makeButton(label, onClick, secondary = false) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = label;
-  b.className = 'inline-btn' + (secondary ? ' alt' : '');
-  b.onclick = onClick;
-  return b;
-}
-
-/** Show a message in the message line, with its buttons on their own row underneath. */
-function askInMessageLine(text, ...buttons) {
-  const line = $('msg');
-  line.innerHTML = '';
-  const label = document.createElement('div');
-  label.className = 'msg-text';
-  label.textContent = text;
-  const actions = document.createElement('div');
-  actions.className = 'msg-actions';
-  actions.append(...buttons);
-  line.append(label, actions);
-}
-
 // ---------- Turn timer ----------
 
-let timerId = null;
 let levelsBeaten = [];                             // levels the player has already beaten in this game (via "Keep playing")
 let turnLimitUsed = 0;                             // the turn limit (seconds) on the player's latest turn
-
-const timeLimitSeconds = () => (+$('timelimit').value || 0) * TIMER_STEP_SECONDS;   // 0 = off
-function formatSeconds(n) {
-  if (n === 0) return 'No timer';
-  if (n < 60) return n + 's';
-  return Math.floor(n / 60) + 'm' + (n % 60 ? ' ' + (n % 60) + 's' : '');
-}
-function showTimeLimit() { $('limitlabel').textContent = formatSeconds(timeLimitSeconds()); }
-
-function stopClock() {
-  clearInterval(timerId);
-  timerId = null;
-  $('clock').textContent = '';
-  clearHint();
-}
 
 function startClock() {
   stopClock();
@@ -146,16 +83,9 @@ function startClock() {
 // the level, so harder levels don't open with odd words. Worked out once per pool.
 const starterPools = {};
 const recentStarters = [];
-const MIN_STARTER_MOVES = 3;          // enough moves of its own...
-const MIN_FOLLOW_UP_MOVES = 5;        // ...or, with only 1-2 moves, enough moves between the words they lead to
+const MIN_FOLLOW_UP_MOVES = 5;        // with fewer than MIN_STARTER_MOVES, enough moves between the words they lead to will also do
 const MAX_STARTER_RANK = 8000;        // Medium/Hard/Impossible starters must be at least this familiar (frequency rank)
 const NO_REPEAT_GAMES = 15;           // don't reuse a starter within this many games
-
-// Real words that make poor openers at every level: crude words, names, foreign words, Greek letters, abbreviations.
-const ODD_STARTERS = new Set(
-  ('mas ted cor pas sol dis kay ana sic dee hoc rem rex ben joe sim chi phi tit cum bot huh goo sis nil tor ole eff ' +
-   'heh tau tao quo lex roc pow poe moi ish taj raj jin yin aha ooh nee dag dun mot hob ait aga rho doh fro koi wiz ' +
-   'qua nix vim yum lux yep hep sax tho ifs fab').split(' '));
 
 function isGoodStarter(word, vocab) {
   if (word.length !== 3 || NOT_STARTERS.has(word)) return false;
@@ -196,29 +126,6 @@ function chooseStarter(levelId) {
 // remembers which day the daily word was last offered; shared results are labelled with the date.
 
 const DAILY_KEY = 'wordchain.dailyPlayed';
-const DAILY_EPOCH = Date.UTC(2026, 11, 18);
-let currentDaily = null;                             // today's date label (e.g. '18 Dec') if this game opened with the daily word
-let currentDailyDay = 0;                             // that day's number, so a game started before midnight still counts for its own day
-
-function dailyNumber(date = new Date()) {
-  const midnight = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
-  return Math.round((midnight - DAILY_EPOCH) / 86400000) + 1;
-}
-
-const dailyLabel = (date = new Date()) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-
-/** Position of a date in a leap-year calendar (0 = 1 January ... 59 = 29 February ... 365 = 31 December). */
-function dayOfYearIndex(date) {
-  return Math.round((Date.UTC(2024, date.getMonth(), date.getDate()) - Date.UTC(2024, 0, 1)) / 86400000);
-}
-
-const dailyWord = (date = new Date()) => DAILY_WORDS[dayOfYearIndex(date)];
-
-let dailyPlayedInMemory = 0;                        // also remembered here, in case storage isn't available
-
-function lastDailyPlayed() {
-  try { return Math.max(+localStorage.getItem(DAILY_KEY) || 0, dailyPlayedInMemory); } catch (e) { return dailyPlayedInMemory; }
-}
 
 function markDailyPlayed(day) {
   dailyPlayedInMemory = Math.max(dailyPlayedInMemory, day);
@@ -244,6 +151,7 @@ function newGame(daily = false) {
   activeLevel = level();
   gameOver = false;
   computerThinking = false;
+  clearTimeout(computerTimer);                        // or it would play its move in the new game
 
   $('history').innerHTML = '';
   if (!playerOpens) addToHistory(current, 'cpu');
@@ -298,7 +206,6 @@ function celebrateOrCommiserate(playerWon, ending, atLevel = level(), alsoBeaten
 
 const STATS_KEY = 'wordchain.record';
 const STREAK_KEY = 'wordchain.streak';
-const CONFETTI_COLOURS = ['#e27d62', '#4fae95', '#f2c14e', '#6c8ef5', '#d77fd2'];
 
 // ---------- Daily streak ----------
 // Consecutive days the daily game was PLAYED (won or lost, doesn't matter). Only a missed day breaks it.
@@ -319,12 +226,6 @@ function loadStreak() {
   } catch (e) { return { current: 0, longest: 0, lastDay: 0, history: {} }; }
 }
 
-function saveStreak() {
-  try { localStorage.setItem(STREAK_KEY, JSON.stringify(streak)); } catch (e) { /* private mode: keep in memory only */ }
-}
-
-const LOSS_ICON = { trapped: '🧱', gaveup: '🏳️', timeout: '⏰' };
-
 const WIN_ICON = { easy: '🥉', medium: '🥈', hard: '🥇', expert: '🏆' };
 
 /** The exact icon the share text would use for this result: the level's medal for a win. */
@@ -340,29 +241,6 @@ function updateStreak(won, day, ending, lvl) {
   for (const key of Object.keys(streak.history)) if (+key < day - 6) delete streak.history[key];
   saveStreak();
   renderStreak();
-}
-
-/** The streak line shown on the page and copied into the record share text, e.g. "✅🧱⬜🏆…  🔥 3 days in a row". */
-function streakLine() {
-  if (!streak.current) return null;
-  const days = n => n === 1 ? '1 day' : `${n} days`;
-  const today = dailyNumber();
-  // The last 7 calendar days, oldest first: the same icon the share text would use for that result, or a blank
-  // square for a day not played.
-  const pattern = Array.from({ length: 7 }, (_, i) => {
-    const day = today - 6 + i;
-    return day in streak.history ? streak.history[day] : '⬜';
-  }).join('');
-  const streakText = `🔥 ${days(streak.current)} in a row` + (streak.longest > streak.current ? ` (best ${days(streak.longest)})` : '');
-  return `${pattern}  ${streakText}`;
-}
-
-function renderStreak() {
-  const el = $('streak');
-  if (!el) return;
-  const line = streakLine();
-  el.hidden = !line;
-  if (line) el.textContent = line;
 }
 
 // Wins and losses per level, kept separately for the daily game and for every other game. Held in memory and saved
@@ -386,10 +264,6 @@ function loadRecord() {
     if (saved.daily || saved.other) return { daily: readLevels(saved.daily), other: readLevels(saved.other) };
     return { daily: emptyLevels(), other: readLevels(saved) };        // an older record had no daily games
   } catch (e) { return emptyRecord(); }                                // no storage or bad data: start empty
-}
-
-function saveRecord() {
-  try { localStorage.setItem(STATS_KEY, JSON.stringify(record)); } catch (e) { /* private mode: keep in memory only */ }
 }
 
 function recordResult(playerWon, atLevel) {
@@ -477,7 +351,6 @@ function showTrophy() {
 // ---------- Sharing the result ----------
 
 const SHARE_URL = 'https://wibolton.github.io/word-chain/';
-let lastResult = null;                              // { playerWon, levelName } for the game that just ended
 
 function showShare(playerWon, ending, atLevel = level()) {
   lastResult = {
@@ -527,47 +400,6 @@ function buildShareTextWith({ includeFirstWord, includeLastWord, includeFullChai
   }
   lines.push('', 'Can you beat it? ' + SHARE_URL);
   return lines.join('\n');
-}
-
-/** The share text with whichever options are ticked. */
-const buildShareText = () => buildShareTextWith({
-  includeFirstWord: $('sharefirst').checked,
-  includeLastWord: $('sharelast').checked,
-  includeFullChain: $('sharewords').checked,
-});
-
-function updateSharePreview() {
-  if (lastResult) $('sharepreview').textContent = buildShareText();
-}
-
-/** Share `text` through the phone's share sheet, or copy it. If neither is allowed, reveal it selected in `fallback`. */
-async function sendShare(text, button, idleLabel, fallback) {
-  const done = label => { button.textContent = label; setTimeout(() => { button.textContent = idleLabel; }, 2000); };
-  try {
-    if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {         // phones: the share sheet
-      await navigator.share({ text });
-    } else {
-      await navigator.clipboard.writeText(text);
-      done('Copied!');
-    }
-  } catch (e) {
-    if (e && e.name === 'AbortError') return;                                       // they closed the share sheet
-    fallback.textContent = text;
-    fallback.hidden = false;
-    window.getSelection().selectAllChildren(fallback);                              // copying isn't allowed: select it instead
-    done('Now copy the text');
-  }
-}
-
-const shareResult = () => sendShare(buildShareText(), $('sharebtn'), 'Share result', $('sharepreview'));
-const shareRecord = () => sendShare(buildRecordShareText(), $('sharerecord'), 'Share record', $('recordsharetext'));
-
-/** A brief, sad shake on the board when a game is lost. Skipped if motion is reduced. */
-function sadShake() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const board = document.querySelector('.card.board');
-  board.classList.add('sad-shake');
-  setTimeout(() => board.classList.remove('sad-shake'), 700);
 }
 
 function confetti() {
@@ -621,7 +453,7 @@ function computerTurn() {
   setStatus('Computer is thinking…');
   computerThinking = true;
   setPlayerControls(false);
-  setTimeout(() => {
+  computerTimer = setTimeout(() => {
     activeLevel = level();                            // pinned for this whole round, however long it takes
     const moves = computerMoves(current, used, activeLevel);
     if (!moves.length) { computerStuck(); return; }

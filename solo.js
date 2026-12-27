@@ -1,16 +1,9 @@
 'use strict';
 /* Solo mode: no opponent. Find the longest word you can - and build as long a chain as you can along the way. */
 
-const $ = id => document.getElementById(id);
 const SHARE_URL = 'https://wibolton.github.io/word-chain/solo.html';
 
-const MIN_STARTER_MOVES = 3;
-
-let current;
-let used;
-let gameOver = false;
 let gameTouched = false;               // true once the player has played a word this game (incl. their own opener)
-let lastResult = null;                 // set when a game ends, read by the share text
 let longestWord = '';                  // the longest word played so far this game - the main goal
 let startingBestChain = 0;             // this game's book's longest chain, as of when the game began
 let startingBestWordLen = 0;           // ...and its longest word's length, as of when the game began
@@ -18,23 +11,6 @@ const MILESTONE_LEN = 8;     // a word this long or longer gets the confetti/tro
 let reachedMilestone = false;  // true once this game has already celebrated a milestone word (only fires once)
 
 // ---------- Turn timer ----------
-let timerId = null;
-const TIMER_STEP_SECONDS = 10;
-const timeLimitSeconds = () => (+$('timelimit').value || 0) * TIMER_STEP_SECONDS;   // 0 = off
-
-function formatSeconds(n) {
-  if (n === 0) return 'No timer';
-  if (n < 60) return n + 's';
-  return Math.floor(n / 60) + 'm' + (n % 60 ? ' ' + (n % 60) + 's' : '');
-}
-function showTimeLimit() { $('limitlabel').textContent = formatSeconds(timeLimitSeconds()); }
-
-function stopClock() {
-  clearInterval(timerId);
-  timerId = null;
-  $('clock').textContent = '';
-  clearHint();
-}
 
 function startClock() {
   stopClock();
@@ -56,14 +32,7 @@ function startClock() {
   timerId = setInterval(tick, 250);
 }
 
-function sadShake() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  document.querySelector('.card.board').classList.add('sad-shake');
-  setTimeout(() => document.querySelector('.card.board').classList.remove('sad-shake'), 700);
-}
-
 // ---------- Milestone word (confetti + trophy) ----------
-const CONFETTI_COLOURS = ['#e27d62', '#4fae95', '#f2c14e', '#6c8ef5', '#d77fd2'];
 
 function confetti() {
   const box = document.createElement('div');
@@ -98,21 +67,6 @@ function celebrateMilestone() {
   confetti();
 }
 
-function setCurrentWord() {
-  const box = $('word');
-  const shown = current || '???';                      // three blank tiles while the player is choosing the opening word
-  box.replaceChildren(...[...shown].map(letter => {
-    const tile = document.createElement('span');
-    tile.className = current ? 'tile' : 'tile blank';
-    tile.textContent = letter;
-    return tile;
-  }));
-  box.style.setProperty('--n', shown.length);
-  box.setAttribute('aria-label', current || 'no word yet');
-}
-
-function setStatus(text) { $('turn').textContent = text; }
-
 /** The end-of-game headline: a bold main line, and an optional smaller line underneath for secondary facts. */
 function setHeadline(main, sub) {
   const el = $('result');
@@ -128,7 +82,6 @@ function setHeadline(main, sub) {
   }
   el.replaceChildren(...children);
 }
-function setMessage(text) { $('msg').textContent = text; $('msg').classList.remove('prompt'); }
 
 /** The score line: blank until there's a word in play, then the longest word's letter count so far - the
  * actual word stays hidden until the game ends - over "best N", with the chain length shown underneath. */
@@ -149,28 +102,6 @@ function addToHistory(word) {
   $('history').appendChild(chip);
 }
 
-function makeButton(label, onClick, secondary = false) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = label;
-  b.className = 'inline-btn' + (secondary ? ' alt' : '');
-  b.addEventListener('click', onClick);
-  return b;
-}
-
-/** Show a message in the message line, with its buttons on their own row underneath. */
-function askInMessageLine(text, ...buttons) {
-  const line = $('msg');
-  line.innerHTML = '';
-  const label = document.createElement('div');
-  label.className = 'msg-text';
-  label.textContent = text;
-  const actions = document.createElement('div');
-  actions.className = 'msg-actions';
-  actions.append(...buttons);
-  line.append(label, actions);
-}
-
 function setPlayerControls(enabled) {
   $('input').disabled = !enabled;
   $('go').disabled = !enabled;
@@ -180,6 +111,7 @@ function setPlayerControls(enabled) {
 
 // A good opener has room to grow: a few moves of its own, not a near-instant dead end.
 function isGoodStarter(word) {
+  if (NOT_STARTERS.has(word) || ODD_STARTERS.has(word)) return false;
   const moves = legalMoves(word, [word]);
   return moves.length >= MIN_STARTER_MOVES;
 }
@@ -218,24 +150,7 @@ function showStarterHint() {
 // Same word, same calendar date, as the vs-computer game - but whether *this* mode's daily has been
 // played today is tracked separately, under its own key.
 const DAILY_KEY = 'wordchain.solo.dailyPlayed';
-const DAILY_EPOCH = Date.UTC(2026, 11, 18);
-let currentDaily = null;               // today's date label (e.g. '18 Dec') if this game opened with the daily word
-let currentDailyDay = 0;
 
-function dailyNumber(date = new Date()) {
-  const midnight = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
-  return Math.round((midnight - DAILY_EPOCH) / 86400000) + 1;
-}
-const dailyLabel = (date = new Date()) => date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-function dayOfYearIndex(date) {
-  return Math.round((Date.UTC(2024, date.getMonth(), date.getDate()) - Date.UTC(2024, 0, 1)) / 86400000);
-}
-const dailyWord = (date = new Date()) => DAILY_WORDS[dayOfYearIndex(date)];
-
-let dailyPlayedInMemory = 0;
-function lastDailyPlayed() {
-  try { return Math.max(+localStorage.getItem(DAILY_KEY) || 0, dailyPlayedInMemory); } catch (e) { return dailyPlayedInMemory; }
-}
 function markDailyPlayed(day) {
   dailyPlayedInMemory = Math.max(dailyPlayedInMemory, day);
   try { localStorage.setItem(DAILY_KEY, String(day)); } catch (e) { /* private mode: it will offer the daily word again */ }
@@ -258,10 +173,6 @@ function loadStreak() {
   } catch (e) { return { current: 0, longest: 0, lastDay: 0, history: {} }; }
 }
 
-function saveStreak() {
-  try { localStorage.setItem(STREAK_KEY, JSON.stringify(streak)); } catch (e) { /* private mode: keep in memory only */ }
-}
-
 /** Each digit of n as its own keycap emoji, e.g. 9 -> "9️⃣", 11 -> "1️⃣1️⃣" - the day's longest word length, at a glance. */
 function digitEmoji(n) { return [...String(n)].map(d => d + '\uFE0F\u20E3').join(''); }
 
@@ -274,27 +185,6 @@ function updateStreak(day, wordLen) {
   for (const key of Object.keys(streak.history)) if (+key < day - 6) delete streak.history[key];
   saveStreak();
   renderStreak();
-}
-
-/** The streak line shown on the page and copied into the record share text, e.g. "6️⃣8️⃣⬜9️⃣…  🔥 3 days in a row". */
-function streakLine() {
-  if (!streak.current) return null;
-  const days = n => n === 1 ? '1 day' : `${n} days`;
-  const today = dailyNumber();
-  const pattern = Array.from({ length: 7 }, (_, i) => {
-    const day = today - 6 + i;
-    return day in streak.history ? streak.history[day] : '⬜';
-  }).join('');
-  const streakText = `🔥 ${days(streak.current)} in a row` + (streak.longest > streak.current ? ` (best ${days(streak.longest)})` : '');
-  return `${pattern}  ${streakText}`;
-}
-
-function renderStreak() {
-  const el = $('streak');
-  if (!el) return;
-  const line = streakLine();
-  el.hidden = !line;
-  if (line) el.textContent = line;
 }
 
 // ---------- Record ----------
@@ -319,9 +209,6 @@ function loadRecord() {
     const saved = JSON.parse(localStorage.getItem(STATS_KEY));
     if (saved) record = { daily: migrateBook(saved.daily), other: migrateBook(saved.other) };
   } catch (e) { /* ignore, start fresh */ }
-}
-function saveRecord() {
-  try { localStorage.setItem(STATS_KEY, JSON.stringify(record)); } catch (e) { /* private mode: not saved */ }
 }
 
 const allGames = () => ({
@@ -519,7 +406,6 @@ function giveUp() {
 }
 
 // ---------- Sharing ----------
-const LOSS_ICON = { trapped: '🧱', gaveup: '🏳️', timeout: '⏰' };
 
 function showShare(score, ending, isBestWord) {
   lastResult = { score, ending, isBestWord, longestWord, daily: currentDaily };
@@ -556,38 +442,6 @@ function buildRecordShareText() {
   lines.push('', 'Can you beat it? ' + SHARE_URL);
   return lines.filter(line => line !== null).join('\n');
 }
-
-/** The share text with whichever options are ticked. */
-const buildShareText = () => buildShareTextWith({
-  includeFirstWord: $('sharefirst').checked,
-  includeLastWord: $('sharelast').checked,
-  includeFullChain: $('sharewords').checked,
-});
-
-function updateSharePreview() {
-  if (lastResult) $('sharepreview').textContent = buildShareText();
-}
-
-async function sendShare(text, button, idleLabel, fallback) {
-  const done = label => { button.textContent = label; setTimeout(() => { button.textContent = idleLabel; }, 2000); };
-  try {
-    if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
-      await navigator.share({ text });
-    } else {
-      await navigator.clipboard.writeText(text);
-      done('Copied!');
-    }
-  } catch (e) {
-    if (e && e.name === 'AbortError') return;
-    fallback.textContent = text;
-    fallback.hidden = false;
-    window.getSelection().selectAllChildren(fallback);
-    done('Now copy the text');
-  }
-}
-
-const shareResult = () => sendShare(buildShareText(), $('sharebtn'), 'Share result', $('sharepreview'));
-const shareRecord = () => sendShare(buildRecordShareText(), $('sharerecord'), 'Share record', $('recordsharetext'));
 
 $('form').addEventListener('submit', submitWord);
 $('giveup').addEventListener('click', giveUp);
