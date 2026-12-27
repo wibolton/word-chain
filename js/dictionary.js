@@ -44,7 +44,7 @@ const levelName = id => LEVELS.find(l => l.id === id).name;
 
 // Words that are frequent online but make poor starting words.
 const NOT_STARTERS = new Set(
-  ('jan feb mar apr jun jul aug sep oct nov dec mon tue wed thu fri sat sun com org inc est tel int ' +
+  ('jan feb mar apr jun jul aug sep oct nov dec mon tue wed thu fri sat com org inc est tel int ' +
    'vol min mac las san tom lee sex ass non per ads mrs lol').split(' '));
 
 // Real words that make poor openers at every level: crude words, names, foreign words, Greek letters, abbreviations.
